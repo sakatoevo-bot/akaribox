@@ -6,40 +6,30 @@
   <title>あかり - 入力ボックス</title>
   <style>
     :root {
-      --bg-base: #fbf7f0;
-      --card: rgba(255, 253, 249, 0.94);
-      --text: #3b352f;
-      --muted: #7c7267;
-      --accent: #6c8f73;
-      --accent-hover: #5b7c62;
-      --accent-soft: #eef4ef;
-      --warm: #d48c6a;
-      --warm-soft: #fdf1eb;
-      --danger: #c8645b;
-      --border: #e8dfd3;
+      --bg: #f6f7f5;
+      --card: #ffffff;
+      --ink: #222624;
+      --muted: #66706b;
+      --line: #dfe5e0;
+      --accent: #1b8f4c;
+      --accent-soft: #e8f7ee;
+      --danger: #b42318;
+      --shadow: 0 2px 10px rgba(16, 24, 20, 0.06);
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--text);
-      padding: 20px 16px 48px;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 15% 18%, rgba(212, 140, 106, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 85% 22%, rgba(108, 143, 115, 0.15) 0%, transparent 44%),
-        radial-gradient(circle at 75% 85%, rgba(235, 198, 140, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 20% 80%, rgba(108, 143, 115, 0.08) 0%, transparent 40%),
-        radial-gradient(rgba(160, 140, 118, 0.16) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
     }
 
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
+    main {
+      max-width: 780px;
+      margin: 24px auto 64px;
+      padding: 0 14px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -47,831 +37,550 @@
 
     .card {
       background: var(--card);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(92, 74, 54, 0.06);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
 
-    h1, h2 {
-      margin: 0 0 14px;
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      letter-spacing: 0.02em;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    h1 { font-size: 18px; }
-    h2 { font-size: 16px; }
-
-    .title-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
     }
-
-    .dot-mark {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--warm), var(--accent));
-    }
-
-    .status {
+    .pill {
       font-size: 12px;
-      padding: 5px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
-      white-space: nowrap;
-    }
-    .status.recording {
-      background: #fbeceb;
-      color: var(--danger);
-    }
-    .status.busy {
-      background: var(--warm-soft);
-      color: #9e5c3e;
     }
 
-    .controls {
+    .action-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    button, .file-btn, select {
-      font-family: inherit;
-    }
-
-    button, .file-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 13px 12px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: #fffdfb;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-    button:active, .file-btn:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-      border-radius: 12px;
-    }
-
-    .btn-mic {
-      background: var(--accent-soft);
-      border-color: #cfe0d2;
-      color: var(--accent-hover);
-    }
-    .btn-mic.recording {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
-    }
-    .btn-camera {
-      background: var(--warm-soft);
-      border-color: #eed6c9;
-      color: #9e5c3e;
-    }
-    input[type="file"] { display: none; }
-
-    textarea, input[type="text"], select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.88);
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.5;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    textarea {
-      min-height: 130px;
-      resize: vertical;
       margin-bottom: 12px;
     }
-    textarea:focus, input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(108, 143, 115, 0.14);
-    }
-    textarea::placeholder, input::placeholder { color: #a99f93; }
-
-    .preview-grid {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .thumb {
-      position: relative;
-      width: 80px;
-      height: 80px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(92, 74, 54, 0.12);
-    }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .thumb button {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border-radius: 50%;
-      background: rgba(59, 53, 47, 0.72);
-      color: #fff;
-      border: none;
-      font-size: 12px;
+    @media (max-width: 600px) {
+      .action-grid { grid-template-columns: 1fr; }
     }
 
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-primary {
-      flex: 1;
+    button {
+      font: inherit;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #f2f5f3; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(108, 143, 115, 0.22);
+      font-weight: 700;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-warm {
-      background: var(--warm);
-      border-color: var(--warm);
-      color: #fff;
-    }
-    .btn-clear {
-      width: auto;
-      padding: 13px 16px;
-      color: var(--muted);
-      background: transparent;
+    button.primary:hover { background: #15753d; }
+    button.danger {
+      color: var(--danger);
+      border-color: #f0d0ce;
     }
 
-    .note {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    .hidden { display: none; }
-
-    /* プレビューカード */
-    .result-item {
-      position: relative;
+    textarea, input[type="text"], select {
+      font: inherit;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      width: 100%;
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 38px 12px 14px;
-      margin-bottom: 10px;
+      color: var(--ink);
     }
-    .item-del {
+    textarea { min-height: 112px; resize: vertical; }
+
+    .preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .thumb-card {
+      position: relative;
+      width: 108px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+    .thumb-card img {
+      display: block;
+      width: 100%;
+      height: 84px;
+      object-fit: cover;
+    }
+    .thumb-remove {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 4px;
+      right: 4px;
       width: 24px;
       height: 24px;
       padding: 0;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: #faf7f2;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      font-size: 12px;
+      line-height: 22px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      border: none;
     }
-    .badge-action { background: #e8f1eb; color: #3d6344; }
-    .badge-buy { background: #fdf1eb; color: #9e5c3e; }
-    .badge-money { background: #f3eee4; color: #6e5a3d; }
-    .badge-lesson { background: #ecebf5; color: #544f7d; }
 
-    .item-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .item-meta { font-size: 13px; color: var(--muted); line-height: 1.4; }
-
-    .add-row {
+    .footer-row {
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
-    .add-row select {
-      width: auto;
-      padding: 8px 12px;
+    .status {
       font-size: 13px;
-    }
-
-    .revise-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-    .revise-label {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
       color: var(--muted);
     }
-    .revise-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+    .status.error {
+      color: var(--danger);
+      font-weight: 600;
     }
 
-    /* 保存済みログ・書き出し */
-    .export-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+    /* プレビュー案 */
+    .draft-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fbfcfb;
+      margin-bottom: 10px;
     }
-    .saved-list-item {
-      font-size: 13px;
-      padding: 10px 6px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .saved-list-item:last-child { border-bottom: none; }
-    .saved-head {
+    .draft-top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      align-items: baseline;
+      margin-bottom: 8px;
     }
-    .saved-meta {
-      font-size: 11px;
-      color: var(--muted);
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 600px) {
+      .draft-grid { grid-template-columns: 1fr; }
+    }
+
+    /* カメラ撮影モーダル */
+    .camera-modal[hidden] { display: none; }
+    .camera-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .camera-dialog {
+      width: min(560px, 100%);
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .camera-header, .camera-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #cameraVideo {
+      width: 100%;
+      max-height: 65vh;
+      border-radius: 10px;
+      background: #111;
+      object-fit: cover;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- 1. 入力ボックス -->
-    <div class="card">
-      <h1>
-        <span class="title-group">
-          <span class="dot-mark"></span>
-          あかり 入力ボックス
-        </span>
-        <span id="statusBadge" class="status">音声レディ</span>
-      </h1>
-
-      <div class="controls">
-        <button id="micBtn" class="btn-mic" type="button">🎤 音声入力</button>
-        <label class="file-btn btn-camera" for="cameraInput">📷 写真を撮る</label>
-        <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple />
+  <main>
+    <section class="card">
+      <div class="top-bar">
+        <h1 class="title">● あかり 入力ボックス</h1>
+        <span class="pill">GAS本番接続モード</span>
       </div>
 
-      <textarea id="memoInput" placeholder="自由に話してください（例：カインズでマルチを2本買った、2980円。来週トマトの支柱立てをする。次は苗を水につけてから植える）"></textarea>
-
-      <div id="previewGrid" class="preview-grid"></div>
-
-      <div class="actions">
-        <button id="clearBtn" class="btn-clear" type="button">クリア</button>
-        <button id="formatBtn" class="btn-primary" type="button">✨ AIで整形する</button>
-      </div>
-      <div id="helperText" class="note"></div>
-    </div>
-
-    <!-- 2. AI整形プレビュー＆複数分類・再整形ループ -->
-    <div id="reviewCard" class="card hidden">
-      <h2>
-        <span class="title-group">
-          <span class="dot-mark"></span>
-          確認プレビュー（複数分類OK）
-        </span>
-        <span id="reviseCount" class="status">案 1</span>
-      </h2>
-
-      <div id="resultList"></div>
-
-      <div class="add-row">
-        <select id="addTypeSelect">
-          <option value="action">アクション</option>
-          <option value="buy">買うもの</option>
-          <option value="money">購入・収支</option>
-          <option value="lesson">教訓・学習</option>
-        </select>
-        <button id="addCardBtn" class="btn-sm" type="button">＋ 分類を追加</button>
+      <div class="action-grid">
+        <button id="micBtn" type="button">🎤 音声入力</button>
+        <button id="openCameraBtn" type="button">📷 カメラを起動</button>
+        <button id="pickPhotoBtn" type="button">🖼 写真を選ぶ</button>
       </div>
 
-      <div class="revise-box">
-        <div class="revise-label">ズレている場合はコメントで再整形リクエスト</div>
-        <div class="revise-row">
-          <input id="reviseInput" type="text" placeholder="例：金額は税込2,980円、教訓にも入れて" />
-          <button id="reviseBtn" type="button">🔄 再整形</button>
-        </div>
-        <div class="actions">
-          <button id="cancelReviewBtn" class="btn-clear" type="button">戻る</button>
-          <button id="commitBtn" class="btn-warm" style="flex:1;" type="button">✅ 問題なければ書き込む</button>
-        </div>
+      <!-- 保存済み写真を選ぶ専用（capture属性なし） -->
+      <input id="photoFileInput" type="file" accept="image/*" multiple hidden />
+
+      <textarea id="memoInput" placeholder="自由に話してください（例：カインズでマルチを2本買った、2980円。来週トマトの支柱立てをする。次は苗の水漬け）"></textarea>
+
+      <div id="previewList" class="preview-list"></div>
+
+      <div class="footer-row">
+        <button id="clearBtn" type="button">クリア</button>
+        <button id="formatBtn" type="button" class="primary">✨ AIで整形する</button>
       </div>
-    </div>
+      <div id="statusText" class="status" style="margin-top:8px;"></div>
+    </section>
 
-    <!-- 3. 確定済みログ＆Phase 1書き出し -->
-    <div id="savedCard" class="card hidden">
-      <h2>
-        <span class="title-group">保存済みログ</span>
-        <span id="savedCount" class="status">0件</span>
-      </h2>
-
-      <div class="export-bar">
-        <button id="copyExportBtn" class="btn-sm" type="button">📋 テキストコピー</button>
-        <button id="dlExportBtn" class="btn-sm" type="button">⬇️ Markdown保存</button>
-        <button id="dlPhotosBtn" class="btn-sm" type="button">🖼️ 直近写真を保存</button>
-        <button id="clearSavedBtn" class="btn-sm" style="color:var(--muted);" type="button">履歴クリア</button>
+    <section id="draftSection" class="card" hidden>
+      <div class="top-bar">
+        <h2 class="title">● 確認プレビュー（複数分類OK）</h2>
+        <button id="backBtn" type="button">戻る</button>
       </div>
+      <div id="draftList"></div>
+      <div class="footer-row">
+        <input id="reformatComment" type="text" placeholder="再整形リクエスト（例：金額は税込2,980円、教訓にも入れて）" style="flex:1; min-width:220px;" />
+        <button id="reformatBtn" type="button">再整形</button>
+        <button id="commitBtn" type="button" class="primary">✓ 問題なければ書き込む</button>
+      </div>
+    </section>
+  </main>
 
-      <div id="savedList"></div>
+  <!-- カメラ撮影モーダル -->
+  <div id="cameraModal" class="camera-modal" hidden>
+    <div class="camera-dialog">
+      <div class="camera-header">
+        <strong>カメラ撮影</strong>
+        <button id="closeCameraBtn" type="button">閉じる</button>
+      </div>
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <div class="camera-actions">
+        <button id="switchCameraBtn" type="button">カメラ切替</button>
+        <button id="capturePhotoBtn" type="button" class="primary">● 撮影して追加</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // ★ 本番接続時はここにGASウェブアプリのURLを入れる（空のままなら安全な仮動作モード）
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyC2RfLS_qmndQcxOK_Kfk50AM3HXRfbnjS75UeJZd32zCPT5JR2xV3TLNyhRsFFD5Ycw/exec';
+    // ★ お使いの akari-gas-backend ウェブアプリURLに差し替えてください
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
 
-    const TYPE_LABELS = {
-      action: 'アクション',
-      buy: '買うもの',
-      money: '購入・収支',
-      lesson: '教訓・学習'
-    };
+    const GENRES = [
+      '農業',
+      '教訓',
+      'やること',
+      'デジタル知識 / AI_Copilot',
+      'その他・未分類'
+    ];
+    const SUB_GENRES = [
+      '農業資材',
+      '機具',
+      '米づくり',
+      'メロンづくり',
+      'スイカづくり',
+      '資材購入の教訓',
+      '作業・設置',
+      '買い物',
+      '収支',
+      '一般'
+    ];
+
+    const memoInput = document.getElementById('memoInput');
+    const previewList = document.getElementById('previewList');
+    const statusText = document.getElementById('statusText');
+    const draftSection = document.getElementById('draftSection');
+    const draftList = document.getElementById('draftList');
+    const reformatComment = document.getElementById('reformatComment');
 
     const micBtn = document.getElementById('micBtn');
-    const statusBadge = document.getElementById('statusBadge');
-    const memoInput = document.getElementById('memoInput');
-    const cameraInput = document.getElementById('cameraInput');
-    const previewGrid = document.getElementById('previewGrid');
+    const openCameraBtn = document.getElementById('openCameraBtn');
+    const pickPhotoBtn = document.getElementById('pickPhotoBtn');
+    const photoFileInput = document.getElementById('photoFileInput');
     const clearBtn = document.getElementById('clearBtn');
     const formatBtn = document.getElementById('formatBtn');
-    const helperText = document.getElementById('helperText');
-
-    const reviewCard = document.getElementById('reviewCard');
-    const resultList = document.getElementById('resultList');
-    const addTypeSelect = document.getElementById('addTypeSelect');
-    const addCardBtn = document.getElementById('addCardBtn');
-    const reviseInput = document.getElementById('reviseInput');
-    const reviseBtn = document.getElementById('reviseBtn');
-    const reviseCount = document.getElementById('reviseCount');
-    const cancelReviewBtn = document.getElementById('cancelReviewBtn');
+    const reformatBtn = document.getElementById('reformatBtn');
     const commitBtn = document.getElementById('commitBtn');
+    const backBtn = document.getElementById('backBtn');
 
-    const savedCard = document.getElementById('savedCard');
-    const savedList = document.getElementById('savedList');
-    const savedCount = document.getElementById('savedCount');
-    const copyExportBtn = document.getElementById('copyExportBtn');
-    const dlExportBtn = document.getElementById('dlExportBtn');
-    const dlPhotosBtn = document.getElementById('dlPhotosBtn');
-    const clearSavedBtn = document.getElementById('clearSavedBtn');
+    const cameraModal = document.getElementById('cameraModal');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraCanvas = document.getElementById('cameraCanvas');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    const switchCameraBtn = document.getElementById('switchCameraBtn');
+    const capturePhotoBtn = document.getElementById('capturePhotoBtn');
 
     let attachedImages = [];
-    let lastCommittedImages = [];
-    let currentDraftItems = [];
-    let revisionNum = 1;
-    let savedRecords = JSON.parse(localStorage.getItem('akari_saved_records') || '[]');
+    let draftItems = [];
+    let cameraStream = null;
+    let facingMode = 'environment';
 
-    helperText.textContent = GAS_WEB_APP_URL
-      ? 'GAS本番接続モード（APIキーはGAS側で保護）'
-      : '安全な仮動作モード（APIキー不要）。GAS_WEB_APP_URLを設定すると本番接続になります。';
-
-    renderSaved();
-
-    function makeId() {
-      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random().toString(16).slice(2));
+    function setStatus(msg, isError = false) {
+      statusText.textContent = msg || '';
+      statusText.className = 'status' + (isError ? ' error' : '');
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function renderPreview() {
+      previewList.innerHTML = '';
+      attachedImages.forEach((img, idx) => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.innerHTML = `
+          <img src="${img.previewUrl}" alt="添付画像${idx + 1}" />
+          <button type="button" class="thumb-remove" title="削除">×</button>
+        `;
+        card.querySelector('.thumb-remove').onclick = () => {
+          attachedImages.splice(idx, 1);
+          renderPreview();
+        };
+        previewList.appendChild(card);
+      });
     }
 
-    // 音声認識
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isRecording = false;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'ja-JP';
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      let baseText = '';
-
-      recognition.onstart = () => {
-        isRecording = true;
-        baseText = memoInput.value ? memoInput.value + '\n' : '';
-        micBtn.classList.add('recording');
-        micBtn.textContent = '⏹ 停止';
-        statusBadge.classList.add('recording');
-        statusBadge.textContent = '聞き取り中...';
-      };
-      recognition.onresult = (event) => {
-        let finalT = '', interimT = '';
-        for (let i = 0; i < event.results.length; i++) {
-          const t = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalT += t;
-          else interimT += t;
-        }
-        memoInput.value = baseText + finalT + interimT;
-      };
-      recognition.onend = () => {
-        isRecording = false;
-        micBtn.classList.remove('recording');
-        micBtn.textContent = '🎤 音声入力';
-        statusBadge.classList.remove('recording');
-        statusBadge.textContent = '音声レディ';
-      };
-      recognition.onerror = (e) => {
-        helperText.textContent = '音声入力エラー: ' + e.error + '（iPhoneはキーボードのマイクも使えます）';
-      };
-    } else {
-      micBtn.disabled = true;
-      statusBadge.textContent = 'キーボード音声をご利用ください';
-    }
-
-    micBtn.addEventListener('click', () => {
-      if (!recognition) return;
-      isRecording ? recognition.stop() : recognition.start();
-    });
-
-    // 写真添付
-    cameraInput.addEventListener('change', (e) => {
-      Array.from(e.target.files || []).forEach((file) => {
+    function appendFilesToImages(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      files.forEach((file) => {
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1] || '';
           attachedImages.push({
-            id: makeId(),
-            name: file.name || `photo_${Date.now()}.jpg`,
+            name: file.name || 'photo.jpg',
             mimeType: file.type || 'image/jpeg',
-            dataUrl: ev.target.result
+            base64,
+            previewUrl: dataUrl
           });
-          renderPreviews();
+          renderPreview();
         };
         reader.readAsDataURL(file);
       });
-      cameraInput.value = '';
-    });
+    }
 
-    function renderPreviews() {
-      previewGrid.innerHTML = '';
-      attachedImages.forEach((img) => {
+    async function startCamera() {
+      stopCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus('このブラウザは直接カメラ起動に非対応のため、「写真を選ぶ」をご利用ください。', true);
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode } },
+          audio: false
+        });
+        cameraVideo.srcObject = cameraStream;
+        cameraModal.hidden = false;
+      } catch (err) {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          cameraVideo.srcObject = cameraStream;
+          cameraModal.hidden = false;
+        } catch (err2) {
+          setStatus('カメラを起動できませんでした（権限または端末を確認し、「写真を選ぶ」をお使いください）。', true);
+        }
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+      cameraModal.hidden = true;
+    }
+
+    openCameraBtn.onclick = startCamera;
+    closeCameraBtn.onclick = stopCamera;
+    switchCameraBtn.onclick = () => {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    };
+    capturePhotoBtn.onclick = () => {
+      const w = cameraVideo.videoWidth;
+      const h = cameraVideo.videoHeight;
+      if (!w || !h) return;
+      cameraCanvas.width = w;
+      cameraCanvas.height = h;
+      cameraCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, w, h);
+      const dataUrl = cameraCanvas.toDataURL('image/jpeg', 0.85);
+      const base64 = dataUrl.split(',')[1] || '';
+      attachedImages.push({
+        name: `camera_${Date.now()}.jpg`,
+        mimeType: 'image/jpeg',
+        base64,
+        previewUrl: dataUrl
+      });
+      renderPreview();
+      stopCamera();
+    };
+
+    pickPhotoBtn.onclick = () => {
+      photoFileInput.value = '';
+      photoFileInput.click();
+    };
+    photoFileInput.onchange = (e) => appendFilesToImages(e.target.files);
+
+    micBtn.onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setStatus('このブラウザは音声入力に対応していません。', true);
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        memoInput.value = (memoInput.value ? memoInput.value + ' ' : '') + transcript;
+      };
+      rec.start();
+    };
+
+    clearBtn.onclick = () => {
+      memoInput.value = '';
+      attachedImages = [];
+      draftItems = [];
+      draftSection.hidden = true;
+      renderPreview();
+      setStatus('');
+    };
+
+    function renderDrafts() {
+      draftList.innerHTML = '';
+      draftItems.forEach((it, idx) => {
         const wrap = document.createElement('div');
-        wrap.className = 'thumb';
-        const el = document.createElement('img');
-        el.src = img.dataUrl;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.textContent = '×';
-        del.onclick = () => {
-          attachedImages = attachedImages.filter((x) => x.id !== img.id);
-          renderPreviews();
+        wrap.className = 'draft-item';
+        const genreOpts = GENRES.map((g) => `<option value="${g}" ${it.genre === g ? 'selected' : ''}>${g}</option>`).join('');
+        const subOpts = SUB_GENRES.map((s) => `<option value="${s}" ${it.sub_genre === s ? 'selected' : ''}>${s}</option>`).join('');
+        wrap.innerHTML = `
+          <div class="draft-top">
+            <strong>案 ${idx + 1}（${it.label || it.type}）</strong>
+            <button type="button" class="danger" style="padding:4px 10px; font-size:12px;">削除</button>
+          </div>
+          <div class="draft-grid">
+            <select data-field="type">
+              <option value="action" ${it.type === 'action' ? 'selected' : ''}>アクション</option>
+              <option value="buy" ${it.type === 'buy' ? 'selected' : ''}>買うもの</option>
+              <option value="money" ${it.type === 'money' ? 'selected' : ''}>購入・収支</option>
+              <option value="lesson" ${it.type === 'lesson' ? 'selected' : ''}>教訓・学習</option>
+            </select>
+            <input type="text" data-field="meta" value="${(it.meta || '').replace(/"/g, '&quot;')}" placeholder="場所・金額・期限" />
+            <select data-field="genre">${genreOpts}</select>
+            <select data-field="sub_genre">${subOpts}</select>
+          </div>
+          <input type="text" data-field="title" value="${(it.title || '').replace(/"/g, '&quot;')}" placeholder="要点" />
+        `;
+        wrap.querySelector('.danger').onclick = () => {
+          draftItems.splice(idx, 1);
+          renderDrafts();
         };
-        wrap.append(el, del);
-        previewGrid.appendChild(wrap);
+        wrap.querySelectorAll('[data-field]').forEach((el) => {
+          const field = el.dataset.field;
+          const onChange = () => {
+            draftItems[idx][field] = el.value;
+            if (field === 'type') {
+              const map = { action: 'アクション', buy: '買うもの', money: '購入・収支', lesson: '教訓・学習' };
+              draftItems[idx].label = map[el.value] || el.value;
+            }
+          };
+          el.addEventListener('change', onChange);
+          el.addEventListener('input', onChange);
+        });
+        draftList.appendChild(wrap);
       });
     }
 
-    clearBtn.addEventListener('click', () => {
-      memoInput.value = '';
-      attachedImages = [];
-      renderPreviews();
-      reviewCard.classList.add('hidden');
-      helperText.textContent = '入力をクリアしました。';
-    });
-
-    // 仮のAI整形（複数分類対応）
-    function mockFormat(text, imgCount, comment = '') {
-      const items = [];
-      const combined = comment ? `${text}\n【修正指示】${comment}` : text;
-
-      const hasMoneyOrBuy = /買|購入|カインズ|ホームセンター|レシート|円/.test(combined);
-      const hasAction = /する|予定|支柱|定植|行く|連絡|作る|来週|明日|水につけ|植える/.test(combined);
-      const hasLesson = /教訓|次|気をつ|水につけ|コツ|失敗|学び|手順/.test(combined);
-
-      if (hasMoneyOrBuy) {
-        const priceMatch = combined.match(/([0-9,]+)\s*円/);
-        const type = /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy';
-        items.push({
-          id: makeId(),
-          type,
-          label: TYPE_LABELS[type],
-          title: text.slice(0, 28) || 'レシート読み取り候補',
-          meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 区分: ${/農業|畑|苗|マルチ/.test(combined) ? '農業' : '未設定'} / 写真: ${imgCount}枚`
-        });
-      }
-      if (hasAction) {
-        items.push({
-          id: makeId(),
-          type: 'action',
-          label: TYPE_LABELS.action,
-          title: text.slice(0, 32) || '作業タスク',
-          meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正: ' + comment : ''}`
-        });
-      }
-      if (hasLesson) {
-        items.push({
-          id: makeId(),
-          type: 'lesson',
-          label: TYPE_LABELS.lesson,
-          title: '気づき・手順メモ',
-          meta: comment ? `内容: ${text}（修正: ${comment}）` : text
-        });
-      }
-      if (items.length === 0) {
-        items.push({
-          id: makeId(),
-          type: 'action',
-          label: TYPE_LABELS.action,
-          title: text || '写真メモ',
-          meta: `写真: ${imgCount}枚${comment ? ' / 修正: ' + comment : ''}`
-        });
-      }
-      return items;
-    }
-
-    // GAS呼び出し（本番用）
-    async function callGas(payload) {
+    async function callGas(body) {
       const res = await fetch(GAS_WEB_APP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'GASエラー');
-      return json;
-    }
-
-    function toGasImages(imgs) {
-      return imgs.map((img) => ({
-        name: img.name,
-        mimeType: img.mimeType,
-        base64: (img.dataUrl || '').split(',')[1] || ''
-      }));
+      return res.json();
     }
 
     async function runFormat(comment = '') {
-      const text = memoInput.value.trim();
-      if (!text && attachedImages.length === 0) {
-        helperText.textContent = '音声・テキスト、または写真を入れてから押してください。';
+      const memo = memoInput.value.trim();
+      if (!memo && attachedImages.length === 0) {
+        setStatus('メモを入力するか、写真を追加してください。', true);
         return;
       }
-
       formatBtn.disabled = true;
-      reviseBtn.disabled = true;
-      statusBadge.classList.add('busy');
-      statusBadge.textContent = 'AI整形中...';
-
+      reformatBtn.disabled = true;
+      setStatus('AIで整形中...');
       try {
-        if (GAS_WEB_APP_URL) {
-          const data = await callGas({
-            mode: 'format',
-            memo: text,
-            images: toGasImages(attachedImages),
-            comment,
-            previousItems: comment ? currentDraftItems : []
-          });
-          currentDraftItems = (data.items || []).map((it) => ({
-            id: makeId(),
-            type: it.type || 'action',
-            label: it.label || TYPE_LABELS[it.type] || 'アクション',
-            genre: it.genre || 'その他・未分類',
-            sub_genre: it.sub_genre || '一般',
-            title: it.title || '',
-            meta: it.meta || ''
-          }));
-        } else {
-          currentDraftItems = mockFormat(text, attachedImages.length, comment);
+        const data = await callGas({
+          mode: 'format',
+          memo,
+          images: attachedImages.map((img) => ({ base64: img.base64, mimeType: img.mimeType })),
+          comment,
+          previousItems: comment ? draftItems : []
+        });
+        if (!data || !data.ok || !Array.isArray(data.items)) {
+          throw new Error(data?.error || '整形に失敗しました');
         }
-
-        reviseCount.textContent = `案 ${revisionNum}`;
-        renderResults();
-        reviewCard.classList.remove('hidden');
-        reviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        draftItems = data.items;
+        renderDrafts();
+        draftSection.hidden = false;
+        setStatus(`整形完了（${draftItems.length}件）`);
       } catch (err) {
-        helperText.textContent = '整形エラー: ' + err.message;
+        setStatus('整形エラー: ' + err.message, true);
       } finally {
         formatBtn.disabled = false;
-        reviseBtn.disabled = false;
-        statusBadge.classList.remove('busy');
-        statusBadge.textContent = '音声レディ';
+        reformatBtn.disabled = false;
       }
     }
 
-    function renderResults() {
-      resultList.innerHTML = '';
-      if (currentDraftItems.length === 0) {
-        resultList.innerHTML = '<div class="note">分類カードがありません。「＋ 分類を追加」を押してください。</div>';
-        return;
-      }
-      currentDraftItems.forEach((it) => {
-        const div = document.createElement('div');
-        div.className = 'result-item';
-        const badgeClass = {
-          action: 'badge-action',
-          buy: 'badge-buy',
-          money: 'badge-money',
-          lesson: 'badge-lesson'
-        }[it.type] || 'badge-action';
+    formatBtn.onclick = () => runFormat('');
+    reformatBtn.onclick = () => runFormat(reformatComment.value.trim());
+    backBtn.onclick = () => { draftSection.hidden = true; };
 
-        div.innerHTML = `
-          <span class="badge ${badgeClass}">${escapeHtml(it.label)}</span>
-          <div class="item-title">${escapeHtml(it.title)}</div>
-          <div class="item-meta">${escapeHtml(it.meta)}</div>
-        `;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'item-del';
-        del.textContent = '×';
-        del.onclick = () => {
-          currentDraftItems = currentDraftItems.filter((x) => x.id !== it.id);
-          renderResults();
-        };
-        div.appendChild(del);
-        resultList.appendChild(div);
-      });
-    }
-
-    addCardBtn.addEventListener('click', () => {
-      const type = addTypeSelect.value;
-      const text = memoInput.value.trim();
-      currentDraftItems.push({
-        id: makeId(),
-        type,
-        label: TYPE_LABELS[type],
-        title: text.slice(0, 32) || `${TYPE_LABELS[type]}メモ`,
-        meta: text || `写真: ${attachedImages.length}枚`
-      });
-      renderResults();
-    });
-
-    formatBtn.addEventListener('click', () => {
-      revisionNum = 1;
-      runFormat('');
-    });
-
-    reviseBtn.addEventListener('click', () => {
-      const comment = reviseInput.value.trim();
-      if (!comment) return;
-      revisionNum++;
-      reviseInput.value = '';
-      runFormat(comment);
-    });
-
-    cancelReviewBtn.addEventListener('click', () => {
-      reviewCard.classList.add('hidden');
-    });
-
-    commitBtn.addEventListener('click', async () => {
-      if (currentDraftItems.length === 0) return;
+    commitBtn.onclick = async () => {
+      if (!draftItems.length) return;
       commitBtn.disabled = true;
-      statusBadge.classList.add('busy');
-      statusBadge.textContent = '書き込み中...';
-
-      const now = new Date().toLocaleString('ja-JP');
-      const rawMemo = memoInput.value.trim();
-      const photoNames = attachedImages.map((i) => i.name);
-      let batchId = makeId().slice(0, 8);
-
+      setStatus('書き込み中...');
       try {
-        if (GAS_WEB_APP_URL) {
-          const res = await callGas({
-            mode: 'commit',
-            items: currentDraftItems,
-            images: toGasImages(attachedImages),
-            rawMemo
-          });
-          if (res.saved?.batchId) batchId = res.saved.batchId;
-        }
-
-        currentDraftItems.forEach((it) => {
-          savedRecords.unshift({
-            ...it,
-            batchId,
-            createdAt: now,
-            rawMemo,
-            photoCount: attachedImages.length,
-            photoNames
-          });
+        const data = await callGas({
+          mode: 'commit',
+          items: draftItems,
+          images: attachedImages.map((img) => ({ base64: img.base64, mimeType: img.mimeType })),
+          rawMemo: memoInput.value.trim()
         });
-
-        lastCommittedImages = [...attachedImages];
-        localStorage.setItem('akari_saved_records', JSON.stringify(savedRecords));
-        renderSaved();
-
-        memoInput.value = '';
+        if (!data || !data.ok) throw new Error(data?.error || '書き込みに失敗しました');
+        setStatus(`書き込み完了（batchId: ${data.saved?.batchId || ''} / ${data.saved?.count || draftItems.length}件）`);
+        draftSection.hidden = true;
+        draftItems = [];
         attachedImages = [];
-        renderPreviews();
-        reviewCard.classList.add('hidden');
-        helperText.textContent = GAS_WEB_APP_URL
-          ? `GASへ書き込みました（バッチID: ${batchId}）`
-          : `端末内へ書き込みました（バッチID: ${batchId}）`;
+        memoInput.value = '';
+        reformatComment.value = '';
+        renderPreview();
       } catch (err) {
-        helperText.textContent = '書き込みエラー: ' + err.message;
+        setStatus('書き込みエラー: ' + err.message, true);
       } finally {
         commitBtn.disabled = false;
-        statusBadge.classList.remove('busy');
-        statusBadge.textContent = '音声レディ';
       }
-    });
-
-    function renderSaved() {
-      if (savedRecords.length === 0) {
-        savedCard.classList.add('hidden');
-        return;
-      }
-      savedCard.classList.remove('hidden');
-      savedCount.textContent = `${savedRecords.length}件`;
-      savedList.innerHTML = savedRecords.slice(0, 15).map((r) => `
-        <div class="saved-list-item">
-          <div class="saved-head">
-            <span><strong>[${escapeHtml(r.label)}]</strong> ${escapeHtml(r.title)}</span>
-            <span class="saved-meta">${escapeHtml(r.createdAt)}</span>
-          </div>
-          <div class="saved-meta">ID: ${escapeHtml(r.batchId || '-')} / ${escapeHtml(r.meta || '')}</div>
-        </div>
-      `).join('');
-    }
-
-    // Phase 1：写真＋テキスト書き出し
-    function buildExportText(records) {
-      return records.map((r) => {
-        const photos = (r.photoNames && r.photoNames.length)
-          ? r.photoNames.join(', ')
-          : `写真${r.photoCount || 0}枚`;
-        return [
-          `## [${r.label}] ${r.title}`,
-          `- 日時: ${r.createdAt}`,
-          `- バッチID: ${r.batchId || '-'}`,
-          `- 詳細: ${r.meta || ''}`,
-          `- 写真: ${photos}`,
-          r.rawMemo ? `- 元メモ: ${r.rawMemo}` : ''
-        ].filter(Boolean).join('\n');
-      }).join('\n\n---\n\n');
-    }
-
-    copyExportBtn.addEventListener('click', async () => {
-      const text = buildExportText(savedRecords);
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        helperText.textContent = '書き出しテキストをコピーしました。';
-      } catch {
-        helperText.textContent = 'コピーに失敗しました。Markdown保存を使ってください。';
-      }
-    });
-
-    dlExportBtn.addEventListener('click', () => {
-      const blob = new Blob([buildExportText(savedRecords)], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `akari-export-${new Date().toISOString().slice(0, 10)}.md`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    dlPhotosBtn.addEventListener('click', () => {
-      if (lastCommittedImages.length === 0) {
-        helperText.textContent = '直近に確定した写真がありません。';
-        return;
-      }
-      lastCommittedImages.forEach((img, idx) => {
-        const a = document.createElement('a');
-        a.href = img.dataUrl;
-        a.download = img.name || `akari_photo_${idx + 1}.jpg`;
-        a.click();
-      });
-    });
-
-    clearSavedBtn.addEventListener('click', () => {
-      savedRecords = [];
-      localStorage.removeItem('akari_saved_records');
-      renderSaved();
-      helperText.textContent = '端末内の履歴をクリアしました。';
-    });
+    };
   </script>
 </body>
 </html>
