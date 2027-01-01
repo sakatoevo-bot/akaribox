@@ -650,7 +650,8 @@
             mode: 'format',
             memo: text,
             images: toGasImages(attachedImages),
-            comment
+            comment,
+            previousItems: comment ? currentDraftItems : []
           });
           currentDraftItems = (data.items || []).map((it) => ({
             id: makeId(),
