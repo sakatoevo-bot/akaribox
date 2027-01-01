@@ -6,14 +6,14 @@
   <title>あかり - 入力ボックス</title>
   <style>
     :root {
-      --bg-base: #fbf7f0;          /* 温かみのある生成り */
-      --card: rgba(255, 253, 249, 0.92);
-      --text: #3b352f;             /* 柔らかい濃茶グレー */
+      --bg-base: #fbf7f0;
+      --card: rgba(255, 253, 249, 0.94);
+      --text: #3b352f;
       --muted: #7c7267;
-      --accent: #6c8f73;           /* 落ち着いたセージグリーン */
+      --accent: #6c8f73;
       --accent-hover: #5b7c62;
       --accent-soft: #eef4ef;
-      --warm: #d48c6a;             /* やさしいテラコッタ */
+      --warm: #d48c6a;
       --warm-soft: #fdf1eb;
       --danger: #c8645b;
       --border: #e8dfd3;
@@ -26,8 +26,7 @@
       min-height: 100vh;
       font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text);
-      padding: 20px 16px;
-      /* 薄い色とごく繊細な模様の背景（CSSのみで完結） */
+      padding: 20px 16px 40px;
       background-color: var(--bg-base);
       background-image:
         radial-gradient(circle at 15% 18%, rgba(212, 140, 106, 0.14) 0%, transparent 42%),
@@ -41,6 +40,9 @@
     .container {
       max-width: 640px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .card {
@@ -52,15 +54,15 @@
       box-shadow: 0 10px 30px rgba(92, 74, 54, 0.06);
     }
 
-    h1 {
-      font-size: 18px;
-      font-weight: 700;
+    h1, h2 {
       margin: 0 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       letter-spacing: 0.02em;
     }
+    h1 { font-size: 18px; }
+    h2 { font-size: 16px; color: var(--text); }
 
     .title-group {
       display: flex;
@@ -83,7 +85,6 @@
       color: var(--accent);
       font-weight: 600;
     }
-
     .status.recording {
       background: #fbeceb;
       color: var(--danger);
@@ -101,65 +102,57 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: #fffdfb;
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
     }
-
-    button:active, .file-btn:active {
-      transform: scale(0.98);
-    }
+    button:active, .file-btn:active { transform: scale(0.98); }
 
     .btn-mic {
       background: var(--accent-soft);
       border-color: #cfe0d2;
       color: var(--accent-hover);
     }
-
     .btn-mic.recording {
       background: var(--danger);
       border-color: var(--danger);
       color: #fff;
     }
-
     .btn-camera {
       background: var(--warm-soft);
       border-color: #eed6c9;
       color: #9e5c3e;
     }
-
     input[type="file"] { display: none; }
 
-    textarea {
+    textarea, input[type="text"] {
       width: 100%;
-      min-height: 150px;
-      padding: 14px;
+      padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--text);
       font-size: 15px;
-      line-height: 1.6;
-      resize: vertical;
-      margin-bottom: 12px;
+      line-height: 1.5;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    textarea:focus {
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    textarea:focus, input[type="text"]:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(108, 143, 115, 0.14);
     }
-
-    textarea::placeholder {
-      color: #a99f93;
-    }
+    textarea::placeholder, input::placeholder { color: #a99f93; }
 
     .preview-grid {
       display: flex;
@@ -167,23 +160,16 @@
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-
     .thumb {
       position: relative;
-      width: 84px;
-      height: 84px;
+      width: 80px;
+      height: 80px;
       border-radius: 14px;
       overflow: hidden;
       border: 2px solid #fff;
       box-shadow: 0 4px 12px rgba(92, 74, 54, 0.12);
     }
-
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .thumb button {
       position: absolute;
       top: 4px;
@@ -198,11 +184,7 @@
       font-size: 12px;
     }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
-
+    .actions { display: flex; gap: 10px; }
     .btn-primary {
       flex: 1;
       background: var(--accent);
@@ -210,14 +192,15 @@
       color: #fff;
       box-shadow: 0 4px 12px rgba(108, 143, 115, 0.22);
     }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-warm {
+      background: var(--warm);
+      border-color: var(--warm);
+      color: #fff;
     }
-
     .btn-clear {
       width: auto;
-      padding: 14px 18px;
+      padding: 13px 16px;
       color: var(--muted);
       background: transparent;
     }
@@ -228,10 +211,62 @@
       color: var(--muted);
       text-align: center;
     }
+
+    /* プレビューカード */
+    .hidden { display: none; }
+    .result-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .badge-action { background: #e8f1eb; color: #3d6344; }
+    .badge-buy { background: #fdf1eb; color: #9e5c3e; }
+    .badge-money { background: #f3eee4; color: #6e5a3d; }
+    .badge-lesson { background: #ecebf5; color: #544f7d; }
+
+    .item-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .item-meta { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .revise-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .revise-label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .revise-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .saved-list-item {
+      font-size: 13px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .saved-list-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- 1. 入力ボックス -->
     <div class="card">
       <h1>
         <span class="title-group">
@@ -247,7 +282,7 @@
         <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple />
       </div>
 
-      <textarea id="memoInput" placeholder="ここに音声やテキストで自由に話してください（例：カインズでマルチを2本買った、レシート2,980円。来週トマトの支柱立てする）"></textarea>
+      <textarea id="memoInput" placeholder="自由に話してください（例：カインズでマルチを2本買った、2980円。来週トマトの支柱立てをする。次は苗を水につけてから植える）"></textarea>
 
       <div id="previewGrid" class="preview-grid"></div>
 
@@ -255,7 +290,41 @@
         <button id="clearBtn" class="btn-clear" type="button">クリア</button>
         <button id="formatBtn" class="btn-primary" type="button">✨ AIで整形する</button>
       </div>
-      <div id="helperText" class="note">※ Step 1（入力と写真添付の受け皿）</div>
+      <div id="helperText" class="note">※ 現在は安全な仮動作モード（APIキー不要）。Step 3でGASへ接続します。</div>
+    </div>
+
+    <!-- 2. AI整形プレビュー＆再整形ループ -->
+    <div id="reviewCard" class="card hidden">
+      <h2>
+        <span class="title-group">
+          <span class="dot-mark"></span>
+          確認プレビュー
+        </span>
+        <span id="reviseCount" class="status">案 1</span>
+      </h2>
+
+      <div id="resultList"></div>
+
+      <div class="revise-box">
+        <div class="revise-label">ズレている場合はコメントで再整形リクエスト</div>
+        <div class="revise-row">
+          <input id="reviseInput" type="text" placeholder="例：金額は税込2,980円、区分は農業用にして" />
+          <button id="reviseBtn" type="button">🔄 再整形</button>
+        </div>
+        <div class="actions">
+          <button id="cancelReviewBtn" class="btn-clear" type="button">戻る</button>
+          <button id="commitBtn" class="btn-warm" style="flex:1;" type="button">✅ 問題なければ書き込む</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 確定済み一時ログ（Phase 1出力の元データ） -->
+    <div id="savedCard" class="card hidden">
+      <h2>
+        <span class="title-group">保存済み（端末内）</span>
+        <span id="savedCount" class="status">0件</span>
+      </h2>
+      <div id="savedList"></div>
     </div>
   </div>
 
@@ -269,8 +338,26 @@
     const formatBtn = document.getElementById('formatBtn');
     const helperText = document.getElementById('helperText');
 
-    let attachedImages = [];
+    const reviewCard = document.getElementById('reviewCard');
+    const resultList = document.getElementById('resultList');
+    const reviseInput = document.getElementById('reviseInput');
+    const reviseBtn = document.getElementById('reviseBtn');
+    const reviseCount = document.getElementById('reviseCount');
+    const cancelReviewBtn = document.getElementById('cancelReviewBtn');
+    const commitBtn = document.getElementById('commitBtn');
 
+    const savedCard = document.getElementById('savedCard');
+    const savedList = document.getElementById('savedList');
+    const savedCount = document.getElementById('savedCount');
+
+    let attachedImages = [];
+    let currentDraftItems = [];
+    let revisionNum = 1;
+    let savedRecords = JSON.parse(localStorage.getItem('akari_saved_records') || '[]');
+
+    renderSaved();
+
+    // 音声認識
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isRecording = false;
@@ -280,8 +367,8 @@
       recognition.lang = 'ja-JP';
       recognition.continuous = true;
       recognition.interimResults = true;
-
       let baseText = '';
+
       recognition.onstart = () => {
         isRecording = true;
         baseText = memoInput.value ? memoInput.value + '\n' : '';
@@ -290,21 +377,15 @@
         statusBadge.classList.add('recording');
         statusBadge.textContent = '聞き取り中...';
       };
-
       recognition.onresult = (event) => {
-        let finalTranscript = '';
-        let interimTranscript = '';
+        let finalT = '', interimT = '';
         for (let i = 0; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript;
-          } else {
-            interimTranscript += transcript;
-          }
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalT += t;
+          else interimT += t;
         }
-        memoInput.value = baseText + finalTranscript + interimTranscript;
+        memoInput.value = baseText + finalT + interimT;
       };
-
       recognition.onend = () => {
         isRecording = false;
         micBtn.classList.remove('recording');
@@ -312,7 +393,6 @@
         statusBadge.classList.remove('recording');
         statusBadge.textContent = '音声レディ';
       };
-
       recognition.onerror = (e) => {
         helperText.textContent = '音声入力エラー: ' + e.error;
       };
@@ -323,22 +403,17 @@
 
     micBtn.addEventListener('click', () => {
       if (!recognition) return;
-      if (isRecording) {
-        recognition.stop();
-      } else {
-        recognition.start();
-      }
+      isRecording ? recognition.stop() : recognition.start();
     });
 
+    // 写真添付
     cameraInput.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []);
-      files.forEach((file) => {
+      Array.from(e.target.files || []).forEach((file) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           attachedImages.push({
             id: Date.now() + Math.random().toString(16).slice(2),
             name: file.name,
-            type: file.type,
             dataUrl: ev.target.result
           });
           renderPreviews();
@@ -362,8 +437,7 @@
           attachedImages = attachedImages.filter((x) => x.id !== img.id);
           renderPreviews();
         };
-        wrap.appendChild(el);
-        wrap.appendChild(del);
+        wrap.append(el, del);
         previewGrid.appendChild(wrap);
       });
     }
@@ -372,8 +446,77 @@
       memoInput.value = '';
       attachedImages = [];
       renderPreviews();
+      reviewCard.classList.add('hidden');
       helperText.textContent = '入力をクリアしました。';
     });
+
+    // 仮のAI整形ロジック（Step 3でGAS＋Gemini APIに差し替え）
+    function mockFormat(text, imgCount, comment = '') {
+      const items = [];
+      const combined = comment ? `${text}\n【修正指示】${comment}` : text;
+
+      if (/買|購入|カインズ|ホームセンター|レシート|円/.test(combined)) {
+        const priceMatch = combined.match(/([0-9,]+)\s*円/);
+        items.push({
+          type: /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy',
+          label: /買っ|購入|レシート|円/.test(combined) ? '購入・収支' : '買うもの',
+          title: text.slice(0, 28) || 'レシート読み取り候補',
+          meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 区分: ${/農業|畑|苗|マルチ/.test(combined) ? '農業' : '未設定'} / 写真: ${imgCount}枚`
+        });
+      }
+      if (/する|予定|支柱|定植|行く|連絡|作る|来週|明日/.test(combined)) {
+        items.push({
+          type: 'action',
+          label: 'アクション',
+          title: text.slice(0, 32) || '作業タスク',
+          meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正反映: ' + comment : ''}`
+        });
+      }
+      if (/教訓|次|気をつ|水につけ|コツ|失敗/.test(combined)) {
+        items.push({
+          type: 'lesson',
+          label: '教訓・学習',
+          title: '気づき・手順メモ',
+          meta: comment ? `内容: ${text}（修正: ${comment}）` : text
+        });
+      }
+      if (items.length === 0) {
+        items.push({
+          type: 'action',
+          label: 'アクション',
+          title: text || '写真メモ',
+          meta: `写真: ${imgCount}枚${comment ? ' / 修正: ' + comment : ''}`
+        });
+      }
+      return items;
+    }
+
+    function renderResults(items) {
+      resultList.innerHTML = '';
+      items.forEach((it) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        const badgeClass = {
+          action: 'badge-action',
+          buy: 'badge-buy',
+          money: 'badge-money',
+          lesson: 'badge-lesson'
+        }[it.type] || 'badge-action';
+
+        div.innerHTML = `
+          <span class="badge ${badgeClass}">${it.label}</span>
+          <div class="item-title">${escapeHtml(it.title)}</div>
+          <div class="item-meta">${escapeHtml(it.meta)}</div>
+        `;
+        resultList.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     formatBtn.addEventListener('click', () => {
       const text = memoInput.value.trim();
@@ -381,8 +524,56 @@
         helperText.textContent = '音声・テキスト、または写真を入れてから押してください。';
         return;
       }
-      helperText.textContent = `受付OK（文字数: ${text.length} / 写真: ${attachedImages.length}枚）。次のStep 2でここにAI整形をつなぎます。`;
+      revisionNum = 1;
+      reviseCount.textContent = `案 ${revisionNum}`;
+      currentDraftItems = mockFormat(text, attachedImages.length);
+      renderResults(currentDraftItems);
+      reviewCard.classList.remove('hidden');
+      reviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+
+    reviseBtn.addEventListener('click', () => {
+      const comment = reviseInput.value.trim();
+      if (!comment) return;
+      revisionNum++;
+      reviseCount.textContent = `案 ${revisionNum}`;
+      currentDraftItems = mockFormat(memoInput.value.trim(), attachedImages.length, comment);
+      renderResults(currentDraftItems);
+      reviseInput.value = '';
+    });
+
+    cancelReviewBtn.addEventListener('click', () => {
+      reviewCard.classList.add('hidden');
+    });
+
+    commitBtn.addEventListener('click', () => {
+      const now = new Date().toLocaleString('ja-JP');
+      currentDraftItems.forEach((it) => {
+        savedRecords.unshift({ ...it, createdAt: now, photoCount: attachedImages.length });
+      });
+      localStorage.setItem('akari_saved_records', JSON.stringify(savedRecords));
+      renderSaved();
+      memoInput.value = '';
+      attachedImages = [];
+      renderPreviews();
+      reviewCard.classList.add('hidden');
+      helperText.textContent = '書き込みました（端末内に保存済み）。';
+    });
+
+    function renderSaved() {
+      if (savedRecords.length === 0) {
+        savedCard.classList.add('hidden');
+        return;
+      }
+      savedCard.classList.remove('hidden');
+      savedCount.textContent = `${savedRecords.length}件`;
+      savedList.innerHTML = savedRecords.slice(0, 10).map((r) => `
+        <div class="saved-list-item">
+          <span><strong>[${escapeHtml(r.label)}]</strong> ${escapeHtml(r.title)}</span>
+          <span style="color:var(--muted); font-size:11px; white-space:nowrap;">${escapeHtml(r.createdAt)}</span>
+        </div>
+      `).join('');
+    }
   </script>
 </body>
 </html>
