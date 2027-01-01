@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>あかり - 入力ボックス</title>
+  <style>
+    :root {
+      --bg-base: #fbf7f0;          /* 温かみのある生成り */
+      --card: rgba(255, 253, 249, 0.92);
+      --text: #3b352f;             /* 柔らかい濃茶グレー */
+      --muted: #7c7267;
+      --accent: #6c8f73;           /* 落ち着いたセージグリーン */
+      --accent-hover: #5b7c62;
+      --accent-soft: #eef4ef;
+      --warm: #d48c6a;             /* やさしいテラコッタ */
+      --warm-soft: #fdf1eb;
+      --danger: #c8645b;
+      --border: #e8dfd3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      padding: 20px 16px;
+      /* 薄い色とごく繊細な模様の背景（CSSのみで完結） */
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 18%, rgba(212, 140, 106, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(108, 143, 115, 0.15) 0%, transparent 44%),
+        radial-gradient(circle at 75% 85%, rgba(235, 198, 140, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(108, 143, 115, 0.08) 0%, transparent 40%),
+        radial-gradient(rgba(160, 140, 118, 0.16) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(92, 74, 54, 0.06);
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.02em;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--warm), var(--accent));
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .status.recording {
+      background: #fbeceb;
+      color: var(--danger);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button, .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:active, .file-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-mic {
+      background: var(--accent-soft);
+      border-color: #cfe0d2;
+      color: var(--accent-hover);
+    }
+
+    .btn-mic.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-camera {
+      background: var(--warm-soft);
+      border-color: #eed6c9;
+      color: #9e5c3e;
+    }
+
+    input[type="file"] { display: none; }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 143, 115, 0.14);
+    }
+
+    textarea::placeholder {
+      color: #a99f93;
+    }
+
+    .preview-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .thumb {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(92, 74, 54, 0.12);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(59, 53, 47, 0.72);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(108, 143, 115, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-clear {
+      width: auto;
+      padding: 14px 18px;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>
+        <span class="title-group">
+          <span class="dot-mark"></span>
+          あかり 入力ボックス
+        </span>
+        <span id="statusBadge" class="status">音声レディ</span>
+      </h1>
+
+      <div class="controls">
+        <button id="micBtn" class="btn-mic" type="button">🎤 音声入力</button>
+        <label class="file-btn btn-camera" for="cameraInput">📷 写真を撮る</label>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple />
+      </div>
+
+      <textarea id="memoInput" placeholder="ここに音声やテキストで自由に話してください（例：カインズでマルチを2本買った、レシート2,980円。来週トマトの支柱立てする）"></textarea>
+
+      <div id="previewGrid" class="preview-grid"></div>
+
+      <div class="actions">
+        <button id="clearBtn" class="btn-clear" type="button">クリア</button>
+        <button id="formatBtn" class="btn-primary" type="button">✨ AIで整形する</button>
+      </div>
+      <div id="helperText" class="note">※ Step 1（入力と写真添付の受け皿）</div>
+    </div>
+  </div>
+
+  <script>
+    const micBtn = document.getElementById('micBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const memoInput = document.getElementById('memoInput');
+    const cameraInput = document.getElementById('cameraInput');
+    const previewGrid = document.getElementById('previewGrid');
+    const clearBtn = document.getElementById('clearBtn');
+    const formatBtn = document.getElementById('formatBtn');
+    const helperText = document.getElementById('helperText');
+
+    let attachedImages = [];
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ja-JP';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      let baseText = '';
+      recognition.onstart = () => {
+        isRecording = true;
+        baseText = memoInput.value ? memoInput.value + '\n' : '';
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹ 停止';
+        statusBadge.classList.add('recording');
+        statusBadge.textContent = '聞き取り中...';
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        memoInput.value = baseText + finalTranscript + interimTranscript;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎤 音声入力';
+        statusBadge.classList.remove('recording');
+        statusBadge.textContent = '音声レディ';
+      };
+
+      recognition.onerror = (e) => {
+        helperText.textContent = '音声入力エラー: ' + e.error;
+      };
+    } else {
+      micBtn.disabled = true;
+      statusBadge.textContent = '音声非対応ブラウザ';
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) return;
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    });
+
+    cameraInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          attachedImages.push({
+            id: Date.now() + Math.random().toString(16).slice(2),
+            name: file.name,
+            type: file.type,
+            dataUrl: ev.target.result
+          });
+          renderPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      cameraInput.value = '';
+    });
+
+    function renderPreviews() {
+      previewGrid.innerHTML = '';
+      attachedImages.forEach((img) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'thumb';
+        const el = document.createElement('img');
+        el.src = img.dataUrl;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '×';
+        del.onclick = () => {
+          attachedImages = attachedImages.filter((x) => x.id !== img.id);
+          renderPreviews();
+        };
+        wrap.appendChild(el);
+        wrap.appendChild(del);
+        previewGrid.appendChild(wrap);
+      });
+    }
+
+    clearBtn.addEventListener('click', () => {
+      memoInput.value = '';
+      attachedImages = [];
+      renderPreviews();
+      helperText.textContent = '入力をクリアしました。';
+    });
+
+    formatBtn.addEventListener('click', () => {
+      const text = memoInput.value.trim();
+      if (!text && attachedImages.length === 0) {
+        helperText.textContent = '音声・テキスト、または写真を入れてから押してください。';
+        return;
+      }
+      helperText.textContent = `受付OK（文字数: ${text.length} / 写真: ${attachedImages.length}枚）。次のStep 2でここにAI整形をつなぎます。`;
+    });
+  </script>
+</body>
+</html>
