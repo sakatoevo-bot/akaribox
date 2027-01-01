@@ -452,43 +452,57 @@
 
     // 仮のAI整形ロジック（Step 3でGAS＋Gemini APIに差し替え）
     function mockFormat(text, imgCount, comment = '') {
-      const items = [];
-      const combined = comment ? `${text}\n【修正指示】${comment}` : text;
+  const items = [];
+  const combined = comment ? `${text}\n【修正指示】${comment}` : text;
 
-      if (/買|購入|カインズ|ホームセンター|レシート|円/.test(combined)) {
-        const priceMatch = combined.match(/([0-9,]+)\s*円/);
-        items.push({
-          type: /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy',
-          label: /買っ|購入|レシート|円/.test(combined) ? '購入・収支' : '買うもの',
-          title: text.slice(0, 28) || 'レシート読み取り候補',
-          meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 区分: ${/農業|畑|苗|マルチ/.test(combined) ? '農業' : '未設定'} / 写真: ${imgCount}枚`
-        });
-      }
-      if (/する|予定|支柱|定植|行く|連絡|作る|来週|明日/.test(combined)) {
-        items.push({
-          type: 'action',
-          label: 'アクション',
-          title: text.slice(0, 32) || '作業タスク',
-          meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正反映: ' + comment : ''}`
-        });
-      }
-      if (/教訓|次|気をつ|水につけ|コツ|失敗/.test(combined)) {
-        items.push({
-          type: 'lesson',
-          label: '教訓・学習',
-          title: '気づき・手順メモ',
-          meta: comment ? `内容: ${text}（修正: ${comment}）` : text
-        });
-      }
-      if (items.length === 0) {
-        items.push({
-          type: 'action',
-          label: 'アクション',
-          title: text || '写真メモ',
-          meta: `写真: ${imgCount}枚${comment ? ' / 修正: ' + comment : ''}`
-        });
-      }
-      return items;
+  const hasMoneyOrBuy = /買|購入|カインズ|ホームセンター|レシート|円/.test(combined);
+  const hasAction = /する|予定|支柱|定植|行く|連絡|作る|来週|明日|水につけ|植える/.test(combined);
+  const hasLesson = /教訓|次|気をつ|水につけ|コツ|失敗|学び|手順/.test(combined);
+
+  if (hasMoneyOrBuy) {
+    const priceMatch = combined.match(/([0-9,]+)\s*円/);
+    items.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      type: /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy',
+      label: /買っ|購入|レシート|円/.test(combined) ? '購入・収支' : '買うもの',
+      title: text.slice(0, 28) || 'レシート読み取り候補',
+      meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 写真: ${imgCount}枚`
+    });
+  }
+
+  // 教訓があっても、行動を伴うならアクションにも入れる（排他にしない）
+  if (hasAction) {
+    items.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      type: 'action',
+      label: 'アクション',
+      title: text.slice(0, 32) || '作業タスク',
+      meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正: ' + comment : ''}`
+    });
+  }
+
+  if (hasLesson) {
+    items.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      type: 'lesson',
+      label: '教訓・学習',
+      title: '気づき・手順メモ',
+      meta: comment ? `内容: ${text}（修正: ${comment}）` : text
+    });
+  }
+
+  if (items.length === 0) {
+    items.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      type: 'action',
+      label: 'アクション',
+      title: text || '写真メモ',
+      meta: `写真: ${imgCount}枚`
+    });
+  }
+
+  return items;
+}
     }
 
     function renderResults(items) {
