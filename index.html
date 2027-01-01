@@ -26,7 +26,7 @@
       min-height: 100vh;
       font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text);
-      padding: 20px 16px 40px;
+      padding: 20px 16px 48px;
       background-color: var(--bg-base);
       background-image:
         radial-gradient(circle at 15% 18%, rgba(212, 140, 106, 0.14) 0%, transparent 42%),
@@ -62,7 +62,7 @@
       letter-spacing: 0.02em;
     }
     h1 { font-size: 18px; }
-    h2 { font-size: 16px; color: var(--text); }
+    h2 { font-size: 16px; }
 
     .title-group {
       display: flex;
@@ -84,10 +84,15 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
     }
     .status.recording {
       background: #fbeceb;
       color: var(--danger);
+    }
+    .status.busy {
+      background: var(--warm-soft);
+      color: #9e5c3e;
     }
 
     .controls {
@@ -95,6 +100,10 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    button, .file-btn, select {
+      font-family: inherit;
     }
 
     button, .file-btn {
@@ -113,6 +122,13 @@
       transition: transform 0.1s ease, background 0.2s ease, border-color 0.2s ease;
     }
     button:active, .file-btn:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 12px;
+    }
 
     .btn-mic {
       background: var(--accent-soft);
@@ -131,12 +147,12 @@
     }
     input[type="file"] { display: none; }
 
-    textarea, input[type="text"] {
+    textarea, input[type="text"], select {
       width: 100%;
       padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       color: var(--text);
       font-size: 15px;
       line-height: 1.5;
@@ -148,7 +164,7 @@
       resize: vertical;
       margin-bottom: 12px;
     }
-    textarea:focus, input[type="text"]:focus {
+    textarea:focus, input[type="text"]:focus, select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(108, 143, 115, 0.14);
     }
@@ -184,7 +200,7 @@
       font-size: 12px;
     }
 
-    .actions { display: flex; gap: 10px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-primary {
       flex: 1;
       background: var(--accent);
@@ -210,16 +226,32 @@
       font-size: 12px;
       color: var(--muted);
       text-align: center;
+      line-height: 1.4;
     }
 
-    /* プレビューカード */
     .hidden { display: none; }
+
+    /* プレビューカード */
     .result-item {
+      position: relative;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 12px 38px 12px 14px;
       margin-bottom: 10px;
+    }
+    .item-del {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #faf7f2;
+      color: var(--muted);
+      font-size: 13px;
     }
     .badge {
       display: inline-block;
@@ -237,6 +269,18 @@
     .item-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .item-meta { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .add-row select {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
     .revise-box {
       margin-top: 14px;
       padding-top: 14px;
@@ -253,15 +297,33 @@
       gap: 8px;
       margin-bottom: 12px;
     }
+
+    /* 保存済みログ・書き出し */
+    .export-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
     .saved-list-item {
       font-size: 13px;
-      padding: 8px 10px;
+      padding: 10px 6px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .saved-list-item:last-child { border-bottom: none; }
+    .saved-head {
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      align-items: baseline;
     }
-    .saved-list-item:last-child { border-bottom: none; }
+    .saved-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -290,25 +352,35 @@
         <button id="clearBtn" class="btn-clear" type="button">クリア</button>
         <button id="formatBtn" class="btn-primary" type="button">✨ AIで整形する</button>
       </div>
-      <div id="helperText" class="note">※ 現在は安全な仮動作モード（APIキー不要）。Step 3でGASへ接続します。</div>
+      <div id="helperText" class="note"></div>
     </div>
 
-    <!-- 2. AI整形プレビュー＆再整形ループ -->
+    <!-- 2. AI整形プレビュー＆複数分類・再整形ループ -->
     <div id="reviewCard" class="card hidden">
       <h2>
         <span class="title-group">
           <span class="dot-mark"></span>
-          確認プレビュー
+          確認プレビュー（複数分類OK）
         </span>
         <span id="reviseCount" class="status">案 1</span>
       </h2>
 
       <div id="resultList"></div>
 
+      <div class="add-row">
+        <select id="addTypeSelect">
+          <option value="action">アクション</option>
+          <option value="buy">買うもの</option>
+          <option value="money">購入・収支</option>
+          <option value="lesson">教訓・学習</option>
+        </select>
+        <button id="addCardBtn" class="btn-sm" type="button">＋ 分類を追加</button>
+      </div>
+
       <div class="revise-box">
         <div class="revise-label">ズレている場合はコメントで再整形リクエスト</div>
         <div class="revise-row">
-          <input id="reviseInput" type="text" placeholder="例：金額は税込2,980円、区分は農業用にして" />
+          <input id="reviseInput" type="text" placeholder="例：金額は税込2,980円、教訓にも入れて" />
           <button id="reviseBtn" type="button">🔄 再整形</button>
         </div>
         <div class="actions">
@@ -318,17 +390,35 @@
       </div>
     </div>
 
-    <!-- 3. 確定済み一時ログ（Phase 1出力の元データ） -->
+    <!-- 3. 確定済みログ＆Phase 1書き出し -->
     <div id="savedCard" class="card hidden">
       <h2>
-        <span class="title-group">保存済み（端末内）</span>
+        <span class="title-group">保存済みログ</span>
         <span id="savedCount" class="status">0件</span>
       </h2>
+
+      <div class="export-bar">
+        <button id="copyExportBtn" class="btn-sm" type="button">📋 テキストコピー</button>
+        <button id="dlExportBtn" class="btn-sm" type="button">⬇️ Markdown保存</button>
+        <button id="dlPhotosBtn" class="btn-sm" type="button">🖼️ 直近写真を保存</button>
+        <button id="clearSavedBtn" class="btn-sm" style="color:var(--muted);" type="button">履歴クリア</button>
+      </div>
+
       <div id="savedList"></div>
     </div>
   </div>
 
   <script>
+    // ★ 本番接続時はここにGASウェブアプリのURLを入れる（空のままなら安全な仮動作モード）
+    const GAS_WEB_APP_URL = '';
+
+    const TYPE_LABELS = {
+      action: 'アクション',
+      buy: '買うもの',
+      money: '購入・収支',
+      lesson: '教訓・学習'
+    };
+
     const micBtn = document.getElementById('micBtn');
     const statusBadge = document.getElementById('statusBadge');
     const memoInput = document.getElementById('memoInput');
@@ -340,6 +430,8 @@
 
     const reviewCard = document.getElementById('reviewCard');
     const resultList = document.getElementById('resultList');
+    const addTypeSelect = document.getElementById('addTypeSelect');
+    const addCardBtn = document.getElementById('addCardBtn');
     const reviseInput = document.getElementById('reviseInput');
     const reviseBtn = document.getElementById('reviseBtn');
     const reviseCount = document.getElementById('reviseCount');
@@ -349,13 +441,32 @@
     const savedCard = document.getElementById('savedCard');
     const savedList = document.getElementById('savedList');
     const savedCount = document.getElementById('savedCount');
+    const copyExportBtn = document.getElementById('copyExportBtn');
+    const dlExportBtn = document.getElementById('dlExportBtn');
+    const dlPhotosBtn = document.getElementById('dlPhotosBtn');
+    const clearSavedBtn = document.getElementById('clearSavedBtn');
 
     let attachedImages = [];
+    let lastCommittedImages = [];
     let currentDraftItems = [];
     let revisionNum = 1;
     let savedRecords = JSON.parse(localStorage.getItem('akari_saved_records') || '[]');
 
+    helperText.textContent = GAS_WEB_APP_URL
+      ? 'GAS本番接続モード（APIキーはGAS側で保護）'
+      : '安全な仮動作モード（APIキー不要）。GAS_WEB_APP_URLを設定すると本番接続になります。';
+
     renderSaved();
+
+    function makeId() {
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random().toString(16).slice(2));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     // 音声認識
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -394,11 +505,11 @@
         statusBadge.textContent = '音声レディ';
       };
       recognition.onerror = (e) => {
-        helperText.textContent = '音声入力エラー: ' + e.error;
+        helperText.textContent = '音声入力エラー: ' + e.error + '（iPhoneはキーボードのマイクも使えます）';
       };
     } else {
       micBtn.disabled = true;
-      statusBadge.textContent = '音声非対応ブラウザ';
+      statusBadge.textContent = 'キーボード音声をご利用ください';
     }
 
     micBtn.addEventListener('click', () => {
@@ -412,8 +523,9 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           attachedImages.push({
-            id: Date.now() + Math.random().toString(16).slice(2),
-            name: file.name,
+            id: makeId(),
+            name: file.name || `photo_${Date.now()}.jpg`,
+            mimeType: file.type || 'image/jpeg',
             dataUrl: ev.target.result
           });
           renderPreviews();
@@ -450,64 +562,128 @@
       helperText.textContent = '入力をクリアしました。';
     });
 
-    // 仮のAI整形ロジック（Step 3でGAS＋Gemini APIに差し替え）
+    // 仮のAI整形（複数分類対応）
     function mockFormat(text, imgCount, comment = '') {
-  const items = [];
-  const combined = comment ? `${text}\n【修正指示】${comment}` : text;
+      const items = [];
+      const combined = comment ? `${text}\n【修正指示】${comment}` : text;
 
-  const hasMoneyOrBuy = /買|購入|カインズ|ホームセンター|レシート|円/.test(combined);
-  const hasAction = /する|予定|支柱|定植|行く|連絡|作る|来週|明日|水につけ|植える/.test(combined);
-  const hasLesson = /教訓|次|気をつ|水につけ|コツ|失敗|学び|手順/.test(combined);
+      const hasMoneyOrBuy = /買|購入|カインズ|ホームセンター|レシート|円/.test(combined);
+      const hasAction = /する|予定|支柱|定植|行く|連絡|作る|来週|明日|水につけ|植える/.test(combined);
+      const hasLesson = /教訓|次|気をつ|水につけ|コツ|失敗|学び|手順/.test(combined);
 
-  if (hasMoneyOrBuy) {
-    const priceMatch = combined.match(/([0-9,]+)\s*円/);
-    items.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-      type: /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy',
-      label: /買っ|購入|レシート|円/.test(combined) ? '購入・収支' : '買うもの',
-      title: text.slice(0, 28) || 'レシート読み取り候補',
-      meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 写真: ${imgCount}枚`
-    });
-  }
-
-  // 教訓があっても、行動を伴うならアクションにも入れる（排他にしない）
-  if (hasAction) {
-    items.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-      type: 'action',
-      label: 'アクション',
-      title: text.slice(0, 32) || '作業タスク',
-      meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正: ' + comment : ''}`
-    });
-  }
-
-  if (hasLesson) {
-    items.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-      type: 'lesson',
-      label: '教訓・学習',
-      title: '気づき・手順メモ',
-      meta: comment ? `内容: ${text}（修正: ${comment}）` : text
-    });
-  }
-
-  if (items.length === 0) {
-    items.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-      type: 'action',
-      label: 'アクション',
-      title: text || '写真メモ',
-      meta: `写真: ${imgCount}枚`
-    });
-  }
-
-  return items;
-}
+      if (hasMoneyOrBuy) {
+        const priceMatch = combined.match(/([0-9,]+)\s*円/);
+        const type = /買っ|購入|レシート|円/.test(combined) ? 'money' : 'buy';
+        items.push({
+          id: makeId(),
+          type,
+          label: TYPE_LABELS[type],
+          title: text.slice(0, 28) || 'レシート読み取り候補',
+          meta: `金額: ${priceMatch ? priceMatch[1] + '円' : '未抽出'} / 区分: ${/農業|畑|苗|マルチ/.test(combined) ? '農業' : '未設定'} / 写真: ${imgCount}枚`
+        });
+      }
+      if (hasAction) {
+        items.push({
+          id: makeId(),
+          type: 'action',
+          label: TYPE_LABELS.action,
+          title: text.slice(0, 32) || '作業タスク',
+          meta: `時期: ${/明日/.test(combined) ? '明日' : /来週/.test(combined) ? '来週' : '未定'}${comment ? ' / 修正: ' + comment : ''}`
+        });
+      }
+      if (hasLesson) {
+        items.push({
+          id: makeId(),
+          type: 'lesson',
+          label: TYPE_LABELS.lesson,
+          title: '気づき・手順メモ',
+          meta: comment ? `内容: ${text}（修正: ${comment}）` : text
+        });
+      }
+      if (items.length === 0) {
+        items.push({
+          id: makeId(),
+          type: 'action',
+          label: TYPE_LABELS.action,
+          title: text || '写真メモ',
+          meta: `写真: ${imgCount}枚${comment ? ' / 修正: ' + comment : ''}`
+        });
+      }
+      return items;
     }
 
-    function renderResults(items) {
+    // GAS呼び出し（本番用）
+    async function callGas(payload) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'GASエラー');
+      return json;
+    }
+
+    function toGasImages(imgs) {
+      return imgs.map((img) => ({
+        name: img.name,
+        mimeType: img.mimeType,
+        base64: (img.dataUrl || '').split(',')[1] || ''
+      }));
+    }
+
+    async function runFormat(comment = '') {
+      const text = memoInput.value.trim();
+      if (!text && attachedImages.length === 0) {
+        helperText.textContent = '音声・テキスト、または写真を入れてから押してください。';
+        return;
+      }
+
+      formatBtn.disabled = true;
+      reviseBtn.disabled = true;
+      statusBadge.classList.add('busy');
+      statusBadge.textContent = 'AI整形中...';
+
+      try {
+        if (GAS_WEB_APP_URL) {
+          const data = await callGas({
+            mode: 'format',
+            memo: text,
+            images: toGasImages(attachedImages),
+            comment
+          });
+          currentDraftItems = (data.items || []).map((it) => ({
+            id: makeId(),
+            type: it.type || 'action',
+            label: it.label || TYPE_LABELS[it.type] || 'アクション',
+            title: it.title || '',
+            meta: it.meta || ''
+          }));
+        } else {
+          currentDraftItems = mockFormat(text, attachedImages.length, comment);
+        }
+
+        reviseCount.textContent = `案 ${revisionNum}`;
+        renderResults();
+        reviewCard.classList.remove('hidden');
+        reviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        helperText.textContent = '整形エラー: ' + err.message;
+      } finally {
+        formatBtn.disabled = false;
+        reviseBtn.disabled = false;
+        statusBadge.classList.remove('busy');
+        statusBadge.textContent = '音声レディ';
+      }
+    }
+
+    function renderResults() {
       resultList.innerHTML = '';
-      items.forEach((it) => {
+      if (currentDraftItems.length === 0) {
+        resultList.innerHTML = '<div class="note">分類カードがありません。「＋ 分類を追加」を押してください。</div>';
+        return;
+      }
+      currentDraftItems.forEach((it) => {
         const div = document.createElement('div');
         div.className = 'result-item';
         const badgeClass = {
@@ -518,60 +694,104 @@
         }[it.type] || 'badge-action';
 
         div.innerHTML = `
-          <span class="badge ${badgeClass}">${it.label}</span>
+          <span class="badge ${badgeClass}">${escapeHtml(it.label)}</span>
           <div class="item-title">${escapeHtml(it.title)}</div>
           <div class="item-meta">${escapeHtml(it.meta)}</div>
         `;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'item-del';
+        del.textContent = '×';
+        del.onclick = () => {
+          currentDraftItems = currentDraftItems.filter((x) => x.id !== it.id);
+          renderResults();
+        };
+        div.appendChild(del);
         resultList.appendChild(div);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+    addCardBtn.addEventListener('click', () => {
+      const type = addTypeSelect.value;
+      const text = memoInput.value.trim();
+      currentDraftItems.push({
+        id: makeId(),
+        type,
+        label: TYPE_LABELS[type],
+        title: text.slice(0, 32) || `${TYPE_LABELS[type]}メモ`,
+        meta: text || `写真: ${attachedImages.length}枚`
+      });
+      renderResults();
+    });
 
     formatBtn.addEventListener('click', () => {
-      const text = memoInput.value.trim();
-      if (!text && attachedImages.length === 0) {
-        helperText.textContent = '音声・テキスト、または写真を入れてから押してください。';
-        return;
-      }
       revisionNum = 1;
-      reviseCount.textContent = `案 ${revisionNum}`;
-      currentDraftItems = mockFormat(text, attachedImages.length);
-      renderResults(currentDraftItems);
-      reviewCard.classList.remove('hidden');
-      reviewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      runFormat('');
     });
 
     reviseBtn.addEventListener('click', () => {
       const comment = reviseInput.value.trim();
       if (!comment) return;
       revisionNum++;
-      reviseCount.textContent = `案 ${revisionNum}`;
-      currentDraftItems = mockFormat(memoInput.value.trim(), attachedImages.length, comment);
-      renderResults(currentDraftItems);
       reviseInput.value = '';
+      runFormat(comment);
     });
 
     cancelReviewBtn.addEventListener('click', () => {
       reviewCard.classList.add('hidden');
     });
 
-    commitBtn.addEventListener('click', () => {
+    commitBtn.addEventListener('click', async () => {
+      if (currentDraftItems.length === 0) return;
+      commitBtn.disabled = true;
+      statusBadge.classList.add('busy');
+      statusBadge.textContent = '書き込み中...';
+
       const now = new Date().toLocaleString('ja-JP');
-      currentDraftItems.forEach((it) => {
-        savedRecords.unshift({ ...it, createdAt: now, photoCount: attachedImages.length });
-      });
-      localStorage.setItem('akari_saved_records', JSON.stringify(savedRecords));
-      renderSaved();
-      memoInput.value = '';
-      attachedImages = [];
-      renderPreviews();
-      reviewCard.classList.add('hidden');
-      helperText.textContent = '書き込みました（端末内に保存済み）。';
+      const rawMemo = memoInput.value.trim();
+      const photoNames = attachedImages.map((i) => i.name);
+      let batchId = makeId().slice(0, 8);
+
+      try {
+        if (GAS_WEB_APP_URL) {
+          const res = await callGas({
+            mode: 'commit',
+            items: currentDraftItems,
+            images: toGasImages(attachedImages),
+            rawMemo
+          });
+          if (res.saved?.batchId) batchId = res.saved.batchId;
+        }
+
+        currentDraftItems.forEach((it) => {
+          savedRecords.unshift({
+            ...it,
+            batchId,
+            createdAt: now,
+            rawMemo,
+            photoCount: attachedImages.length,
+            photoNames
+          });
+        });
+
+        lastCommittedImages = [...attachedImages];
+        localStorage.setItem('akari_saved_records', JSON.stringify(savedRecords));
+        renderSaved();
+
+        memoInput.value = '';
+        attachedImages = [];
+        renderPreviews();
+        reviewCard.classList.add('hidden');
+        helperText.textContent = GAS_WEB_APP_URL
+          ? `GASへ書き込みました（バッチID: ${batchId}）`
+          : `端末内へ書き込みました（バッチID: ${batchId}）`;
+      } catch (err) {
+        helperText.textContent = '書き込みエラー: ' + err.message;
+      } finally {
+        commitBtn.disabled = false;
+        statusBadge.classList.remove('busy');
+        statusBadge.textContent = '音声レディ';
+      }
     });
 
     function renderSaved() {
@@ -581,13 +801,74 @@
       }
       savedCard.classList.remove('hidden');
       savedCount.textContent = `${savedRecords.length}件`;
-      savedList.innerHTML = savedRecords.slice(0, 10).map((r) => `
+      savedList.innerHTML = savedRecords.slice(0, 15).map((r) => `
         <div class="saved-list-item">
-          <span><strong>[${escapeHtml(r.label)}]</strong> ${escapeHtml(r.title)}</span>
-          <span style="color:var(--muted); font-size:11px; white-space:nowrap;">${escapeHtml(r.createdAt)}</span>
+          <div class="saved-head">
+            <span><strong>[${escapeHtml(r.label)}]</strong> ${escapeHtml(r.title)}</span>
+            <span class="saved-meta">${escapeHtml(r.createdAt)}</span>
+          </div>
+          <div class="saved-meta">ID: ${escapeHtml(r.batchId || '-')} / ${escapeHtml(r.meta || '')}</div>
         </div>
       `).join('');
     }
+
+    // Phase 1：写真＋テキスト書き出し
+    function buildExportText(records) {
+      return records.map((r) => {
+        const photos = (r.photoNames && r.photoNames.length)
+          ? r.photoNames.join(', ')
+          : `写真${r.photoCount || 0}枚`;
+        return [
+          `## [${r.label}] ${r.title}`,
+          `- 日時: ${r.createdAt}`,
+          `- バッチID: ${r.batchId || '-'}`,
+          `- 詳細: ${r.meta || ''}`,
+          `- 写真: ${photos}`,
+          r.rawMemo ? `- 元メモ: ${r.rawMemo}` : ''
+        ].filter(Boolean).join('\n');
+      }).join('\n\n---\n\n');
+    }
+
+    copyExportBtn.addEventListener('click', async () => {
+      const text = buildExportText(savedRecords);
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        helperText.textContent = '書き出しテキストをコピーしました。';
+      } catch {
+        helperText.textContent = 'コピーに失敗しました。Markdown保存を使ってください。';
+      }
+    });
+
+    dlExportBtn.addEventListener('click', () => {
+      const blob = new Blob([buildExportText(savedRecords)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `akari-export-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    dlPhotosBtn.addEventListener('click', () => {
+      if (lastCommittedImages.length === 0) {
+        helperText.textContent = '直近に確定した写真がありません。';
+        return;
+      }
+      lastCommittedImages.forEach((img, idx) => {
+        const a = document.createElement('a');
+        a.href = img.dataUrl;
+        a.download = img.name || `akari_photo_${idx + 1}.jpg`;
+        a.click();
+      });
+    });
+
+    clearSavedBtn.addEventListener('click', () => {
+      savedRecords = [];
+      localStorage.removeItem('akari_saved_records');
+      renderSaved();
+      helperText.textContent = '端末内の履歴をクリアしました。';
+    });
   </script>
 </body>
 </html>
